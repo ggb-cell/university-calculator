@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学分数计算器 - 统一平台</title>
+
+<!-- CDN引用 -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.tab-button {
+  transition: all 0.3s ease;
+}
+
+.tab-button.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.tab-content {
+  display: none;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-shadow {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.input-focus:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.btn-hover {
+  transition: all 0.3s ease;
+}
+
+.btn-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.grade-btn {
+  transition: all 0.2s ease;
+}
+
+.grade-btn.selected {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.smbu-grade-btn {
+  transition: all 0.2s ease;
+}
+
+.smbu-grade-btn.selected {
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  border: 2px solid #1f2937;
+  font-weight: 700;
+}
+
+/* 响应式选项卡 */
+@media (max-width: 768px) {
+  .tab-button {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+</style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+
+<!-- 页面标题 -->
+<header class="bg-white shadow-lg border-b-4 border-blue-500">
+  <div class="container mx-auto px-4 py-6">
+    <div class="text-center">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-university text-blue-600 mr-3"></i>大学分数计算器
+      </h1>
+      <p class="text-lg text-gray-600">选择大学，计算预估录取分数</p>
+    </div>
+  </div>
+</header>
+
+<!-- 选项卡导航 -->
+<div class="container mx-auto px-4 py-6">
+  <div class="flex flex-wrap justify-center gap-2 mb-8" id="tabNavigation">
+    <button class="tab-button active px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="bnu-hkbu">
+      北师香港浸会大学
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="bfsu">
+      北京外国语大学
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="cuhk-sz">
+      香港中文大学（深圳）
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="scut">
+      华南理工大学
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="sustech">
+      南方科技大学
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="smbu">
+      深圳北理莫斯科大学
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="westlake">
+      西湖大学
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="xjtlu">
+      西交利物浦大学
+    </button>
+    <button class="tab-button px-4 py-2 rounded-lg font-semibold text-sm md:text-base" data-tab="sysu">
+      中山大学
+    </button>
+  </div>
+
+  <!-- 选项卡内容区域 -->
+  <div id="tabContent">
+
+    <!-- 1. 北师香港浸会大学 -->
+    <div id="bnu-hkbu" class="tab-content active">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-gray-800 mb-2">
+            <i class="fas fa-university mr-3"></i>北师香港浸会大学
+          </h2>
+          <p class="text-xl text-blue-600">最低高考分数预测计算器</p>
+          <div class="w-24 h-1 bg-blue-600 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8">
+          <div class="bg-white rounded-xl card-shadow p-6 md:p-8">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">
+              <i class="fas fa-user-graduate mr-2 text-blue-500"></i>个人信息填写
+            </h3>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                <i class="fas fa-book mr-2 text-blue-500"></i>选考科目类别
+              </label>
+              <select id="bnu-subjectType" class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus">
+                <option value="">请选择选考科目类别</option>
+                <option value="物理类">物理类</option>
+                <option value="物理+化学">物理+化学</option>
+                <option value="历史类">历史类</option>
+              </select>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                <i class="fas fa-chart-bar mr-2 text-blue-500"></i>专业选择
+              </label>
+              <select id="bnu-majorSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus" disabled>
+                <option value="">请先选择选考科目类别</option>
+              </select>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                <i class="fas fa-star mr-2 text-blue-500"></i>学业水平等级 (6科)
+              </label>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目1</label>
+                  <select class="bnu-academic-level w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目2</label>
+                  <select class="bnu-academic-level w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目3</label>
+                  <select class="bnu-academic-level w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目4</label>
+                  <select class="bnu-academic-level w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目5</label>
+                  <select class="bnu-academic-level w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目6</label>
+                  <select class="bnu-academic-level w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mt-4 text-sm text-gray-500">
+                <p><i class="fas fa-info-circle mr-1"></i>等级对应分数：A=75分, B=64分, C=41分, D=19分</p>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                <i class="fas fa-chart-line mr-2 text-blue-500"></i>校测分数
+              </label>
+              <div class="relative">
+                <input type="number" id="bnu-testScore" min="0" max="225" step="0.1" 
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus" 
+                  placeholder="请输入校测分数（0-225分）">
+                <div class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+                  <span>/ 225</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button id="bnu-calculateBtn" class="btn-hover bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-blue-700">
+                <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bnu-resultCard" class="bg-white rounded-xl card-shadow p-6 md:p-8 mt-8 hidden">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+            <i class="fas fa-calculator mr-2 text-blue-500"></i>分数计算结果
+          </h3>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <span class="text-gray-600">选择专业</span>
+              <span id="bnu-resultMajor" class="font-semibold text-gray-800">--</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <span class="text-gray-600">学业水平得分</span>
+              <span id="bnu-resultAcademicScore" class="font-semibold text-gray-800">--</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+              <span class="text-blue-600 font-medium">建议高考分数</span>
+              <span id="bnu-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 北京外国语大学 -->
+    <div id="bfsu" class="tab-content">
+      <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-university text-blue-600 mr-3"></i>北京外国语大学
+          </h2>
+          <p class="text-lg text-gray-600">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+              <h3 class="text-2xl font-semibold text-gray-800 mb-6">
+                <i class="fas fa-calculator text-green-600 mr-2"></i>个人信息填写
+              </h3>
+
+              <div class="space-y-6">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">选考科目类别</label>
+                  <select id="bfsu-categorySelect" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500">
+                    <option value="">请选择科目类别</option>
+                    <option value="物理类">物理类</option>
+                    <option value="历史类">历史类</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">选择专业</label>
+                  <select id="bfsu-majorSelect" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500" disabled>
+                    <option value="">请先选择科目类别</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">校测分数 (0-50分)</label>
+                  <input type="number" id="bfsu-testScore" min="0" max="50" step="0.1"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500"
+                    placeholder="请输入校测分数">
+                </div>
+
+                <button id="bfsu-calculateBtn" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold py-3 px-6 rounded-lg">
+                  <i class="fas fa-chart-line mr-2"></i>预估最低高考分数
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-lg p-6 h-full">
+              <h3 class="text-2xl font-semibold text-gray-800 mb-6">
+                <i class="fas fa-graduation-cap text-purple-600 mr-2"></i>预估结果
+              </h3>
+              <div id="bfsu-resultContainer" class="hidden">
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="text-gray-600">选择专业</span>
+                    <span id="bfsu-resultMajor" class="font-semibold text-gray-800">--</span>
+                  </div>
+                  <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="text-gray-600">学业水平得分</span>
+                    <span id="bfsu-resultAcademicScore" class="font-semibold text-gray-800">无</span>
+                  </div>
+                  <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                    <span class="text-blue-600 font-medium">建议高考分数</span>
+                    <span id="bfsu-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+                  </div>
+                </div>
+              </div>
+              <div id="bfsu-noResultMessage" class="text-center py-8 text-gray-500">
+                <i class="fas fa-info-circle text-4xl mb-3"></i>
+                <p>请选择专业并输入校测分数</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 香港中文大学（深圳） -->
+    <div id="cuhk-sz" class="tab-content">
+      <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-university text-blue-600 mr-3"></i>香港中文大学（深圳）
+          </h2>
+          <p class="text-lg text-gray-600">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-lg p-6 space-y-6">
+              <h3 class="text-2xl font-semibold text-gray-800 mb-6">
+                <i class="fas fa-calculator text-blue-600 mr-2"></i>个人信息填写
+              </h3>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">选择科目类别</label>
+                <select id="cuhk-categorySelect" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                  <option value="">请选择类别</option>
+                  <option value="物理类">物理类</option>
+                  <option value="历史类">历史类</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">选择专业</label>
+                <select id="cuhk-majorSelect" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" disabled>
+                  <option value="">请先选择科目类别</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">校测分数（0-225）</label>
+                <input type="number" id="cuhk-testScoreInput" min="0" max="225" step="any"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="请输入校测分数">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-3">学水等级（3科）</label>
+                <div class="space-y-4">
+                  <div>
+                    <p class="text-sm text-gray-600 mb-2">科目1</p>
+                    <select id="cuhk-grade1" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                    </select>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600 mb-2">科目2</p>
+                    <select id="cuhk-grade2" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                    </select>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600 mb-2">科目3</p>
+                    <select id="cuhk-grade3" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <button id="cuhk-calculateBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg">
+                <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2">
+            <div id="cuhk-resultCard" class="bg-white rounded-xl shadow-lg p-6 hidden">
+              <h3 class="text-2xl font-semibold text-gray-800 mb-6">
+                <i class="fas fa-chart-line text-green-600 mr-2"></i>计算结果
+              </h3>
+              <div class="space-y-4">
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">选择专业</span>
+                  <span id="cuhk-resultMajor" class="font-semibold text-gray-800">--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">学业水平得分</span>
+                  <span id="cuhk-resultAcademicScore" class="font-semibold text-gray-800">--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                  <span class="text-blue-600 font-medium">建议高考分数</span>
+                  <span id="cuhk-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 华南理工大学 -->
+    <div id="scut" class="tab-content">
+      <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-calculator text-blue-600 mr-3"></i>华南理工大学
+          </h2>
+          <p class="text-lg text-gray-600">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+              <h3 class="text-2xl font-semibold text-gray-800 mb-6">
+                <i class="fas fa-sliders-h text-green-600 mr-2"></i>个人信息填写
+              </h3>
+
+              <div class="space-y-6">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">选择专业</label>
+                  <select id="scut-major" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500">
+                    <option value="">请选择专业</option>
+                  </select>
+                </div>
+
+                <div>
+                  <h4 class="text-lg font-medium text-gray-800 mb-4">
+                    <i class="fas fa-list-ul text-purple-500 mr-2"></i>学水等级评分（共6科）
+                  </h4>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600">科目1</label>
+                      <select id="scut-score1" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600">科目2</label>
+                      <select id="scut-score2" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600">科目3</label>
+                      <select id="scut-score3" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600">科目4</label>
+                      <select id="scut-score4" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600">科目5</label>
+                      <select id="scut-score5" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600">科目6</label>
+                      <select id="scut-score6" class="w-full px-3 py-2 rounded-lg border border-gray-300">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">校测分数（0-100分）</label>
+                  <input type="number" id="scut-testScore" min="0" max="100" step="0.1" value="89"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500"
+                    placeholder="请输入校测分数">
+                </div>
+
+                <div class="flex justify-center pt-4">
+                  <button id="scut-calculateBtn" class="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg">
+                    <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+              <h3 class="text-2xl font-semibold text-gray-800 mb-6">
+                <i class="fas fa-trophy text-yellow-600 mr-2"></i>计算结果
+              </h3>
+              <div id="scut-resultCard" class="space-y-4">
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">选择专业</span>
+                  <span id="scut-resultMajor" class="font-semibold text-gray-800">--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">学业水平得分</span>
+                  <span id="scut-resultAcademicScore" class="font-semibold text-gray-800">--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                  <span class="text-blue-600 font-medium">建议高考分数</span>
+                  <span id="scut-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 南方科技大学 -->
+    <div id="sustech" class="tab-content">
+      <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-calculator text-blue-600 mr-3"></i>南方科技大学
+          </h2>
+          <p class="text-lg text-gray-600">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div class="p-8">
+            <div class="mb-8">
+              <h3 class="text-2xl font-bold text-gray-800 mb-6">个人信息填写</h3>
+              <label class="block text-gray-700 text-lg font-semibold mb-4">选择大学专业</label>
+              <select id="sustech-major-select" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+              </select>
+            </div>
+
+            <div class="mb-8">
+              <label class="block text-gray-700 text-lg font-semibold mb-4">学业水平等级（6个科目）</label>
+              <div id="sustech-subjects-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目1</label>
+                  <select id="sustech-grade1" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C" selected>C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目2</label>
+                  <select id="sustech-grade2" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C" selected>C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目3</label>
+                  <select id="sustech-grade3" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C" selected>C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目4</label>
+                  <select id="sustech-grade4" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C" selected>C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目5</label>
+                  <select id="sustech-grade5" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C" selected>C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-600 mb-1">科目6</label>
+                  <select id="sustech-grade6" class="w-full px-3 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C" selected>C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <label class="block text-gray-700 text-lg font-semibold mb-4">成绩信息</label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-gray-600 mb-2">综合素质分数（0-3分）</label>
+                  <input type="number" id="sustech-zonghe-score" min="0" max="3" step="0.1"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                  <label class="block text-gray-600 mb-2">校测分数（0-100分）</label>
+                  <input type="number" id="sustech-xiaoce-score" min="0" max="100" step="1"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button id="sustech-calculate-btn" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-lg font-semibold text-lg">
+                <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+              </button>
+            </div>
+          </div>
+
+          <div id="sustech-result-section" class="bg-gradient-to-r from-blue-50 to-indigo-50 p-8 hidden">
+            <div class="text-center mb-8">
+              <h3 class="text-2xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-trophy text-yellow-500 mr-2"></i>预估结果
+              </h3>
+            </div>
+            <div class="space-y-4 max-w-3xl mx-auto">
+              <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                <span class="text-gray-600">选择专业</span>
+                <span id="sustech-resultMajor" class="font-semibold text-gray-800">--</span>
+              </div>
+              <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                <span class="text-gray-600">学业水平得分</span>
+                <span id="sustech-resultAcademicScore" class="font-semibold text-gray-800">--</span>
+              </div>
+              <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                <span class="text-blue-600 font-medium">建议高考分数</span>
+                <span id="sustech-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 深圳北理莫斯科大学 -->
+    <div id="smbu" class="tab-content">
+      <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-university text-blue-600 mr-3"></i>深圳北理莫斯科大学
+          </h2>
+          <p class="text-2xl text-blue-600 font-semibold">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-12">
+          <div class="bg-white rounded-xl shadow-lg p-8 border-l-4 border-green-500">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">个人信息填写</h3>
+
+            <div class="space-y-6">
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">选择专业</label>
+                <select id="smbu-majorSelect" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500">
+                  <option value="">-- 请选择专业 --</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-gray-700 font-semibold mb-3">学业水平等级 (6科)</label>
+                <div class="grid grid-cols-3 gap-4" id="smbu-grade-buttons">
+                  <div>
+                    <label class="block text-xs text-gray-600 mb-1">科目1</label>
+                    <select id="smbu-grade1" class="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-600 mb-1">科目2</label>
+                    <select id="smbu-grade2" class="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-600 mb-1">科目3</label>
+                    <select id="smbu-grade3" class="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-600 mb-1">科目4</label>
+                    <select id="smbu-grade4" class="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-600 mb-1">科目5</label>
+                    <select id="smbu-grade5" class="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-600 mb-1">科目6</label>
+                    <select id="smbu-grade6" class="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">校测分数（0-100分）</label>
+                <input type="number" id="smbu-testScore" min="0" max="100" step="0.1"
+                  class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-200">
+              </div>
+
+              <button id="smbu-calculateBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg">
+                <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-lg p-8">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">计算结果</h3>
+            <div id="smbu-resultArea" class="hidden">
+              <div class="space-y-4">
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">选择专业</span>
+                  <span id="smbu-resultMajor" class="font-semibold text-gray-800">--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">学业水平得分</span>
+                  <span id="smbu-resultAcademicScore" class="font-semibold text-gray-800">--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                  <span class="text-blue-600 font-medium">建议高考分数</span>
+                  <span id="smbu-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+                </div>
+              </div>
+            </div>
+            <div id="smbu-emptyResult" class="text-center py-12">
+              <i class="fas fa-calculator text-gray-300 text-5xl mb-4"></i>
+              <p class="text-gray-500">请设置参数并点击计算按钮</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. 西湖大学 -->
+    <div id="westlake" class="tab-content">
+      <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-calculator text-blue-600 mr-3"></i>西湖大学
+          </h2>
+          <p class="text-lg text-gray-600">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+              <h3 class="text-2xl font-bold text-gray-800 mb-6">个人信息填写</h3>
+
+              <div class="space-y-6">
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2">选择大学专业</label>
+                  <select id="westlake-major" class="w-full px-4 py-3 rounded-lg border-2 border-blue-500 focus:ring-2 focus:ring-blue-200">
+                    <option value="702" selected>生物科学（702）- 物理类</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2">学水六科是否全部合格</label>
+                  <div class="flex space-x-4">
+                    <label class="inline-flex items-center p-4 border-2 border-blue-500 rounded-lg cursor-pointer">
+                      <input type="radio" name="westlake-qualified" value="合格" checked class="w-5 h-5 text-blue-600">
+                      <span class="ml-3 text-lg text-gray-700">合格</span>
+                    </label>
+                    <label class="inline-flex items-center p-4 border-2 border-gray-300 rounded-lg cursor-pointer">
+                      <input type="radio" name="westlake-qualified" value="不合格" class="w-5 h-5 text-blue-600">
+                      <span class="ml-3 text-lg text-gray-700">不合格</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2">校测分数（总分100分）</label>
+                  <input type="number" id="westlake-test-score" min="0" max="100" value="85" step="0.1"
+                    class="w-full px-4 py-3 rounded-lg border-2 border-green-500 focus:ring-2 focus:ring-green-200">
+                </div>
+
+                <button id="westlake-calculate-btn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 px-6 rounded-lg">
+                  <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-1">
+            <div id="westlake-result-card" class="bg-white rounded-2xl shadow-xl p-8 hidden">
+              <h3 class="text-2xl font-bold text-gray-800 mb-6">计算结果</h3>
+              <div class="space-y-4">
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">选择专业</span>
+                  <span id="westlake-resultMajor" class="font-semibold text-gray-800">生物科学（702）- 物理类</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                  <span class="text-gray-600">学业水平得分</span>
+                  <span id="westlake-resultAcademicScore" class="font-semibold text-gray-800">无</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                  <span class="text-blue-600 font-medium">建议高考分数</span>
+                  <span id="westlake-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. 西交利物浦大学 -->
+    <div id="xjtlu" class="tab-content">
+      <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-university text-blue-600 mr-3"></i>西交利物浦大学
+          </h2>
+          <p class="text-lg text-gray-600">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+              <h3 class="text-2xl font-bold text-gray-800 mb-6">个人信息填写</h3>
+
+              <div class="space-y-6">
+                <div>
+                  <label class="block text-gray-700 font-medium mb-2">选择专业</label>
+                  <select id="xjtlu-major" class="w-full px-4 py-3 rounded-lg border border-gray-300">
+                    <option value="" disabled selected>请选择专业</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-medium mb-2">学水等级（共6科）</label>
+                  <div id="xjtlu-grade-buttons" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                      <label class="text-sm text-gray-700">科目1</label>
+                      <select id="xjtlu-grade1" class="w-full px-2 py-1 text-sm border border-gray-300 rounded">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                      <label class="text-sm text-gray-700">科目2</label>
+                      <select id="xjtlu-grade2" class="w-full px-2 py-1 text-sm border border-gray-300 rounded">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                      <label class="text-sm text-gray-700">科目3</label>
+                      <select id="xjtlu-grade3" class="w-full px-2 py-1 text-sm border border-gray-300 rounded">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                      <label class="text-sm text-gray-700">科目4</label>
+                      <select id="xjtlu-grade4" class="w-full px-2 py-1 text-sm border border-gray-300 rounded">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                      <label class="text-sm text-gray-700">科目5</label>
+                      <select id="xjtlu-grade5" class="w-full px-2 py-1 text-sm border border-gray-300 rounded">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                      <label class="text-sm text-gray-700">科目6</label>
+                      <select id="xjtlu-grade6" class="w-full px-2 py-1 text-sm border border-gray-300 rounded">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-medium mb-2">校测分数</label>
+                  <input type="number" id="xjtlu-testScore" min="0" max="100" step="0.1"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300"
+                    placeholder="请输入校测分数（0-100）">
+                </div>
+
+                <button onclick="calculateXjtluScore()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-3 px-6 rounded-lg">
+                  <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-lg p-6 h-full">
+              <h3 class="text-2xl font-bold text-gray-800 mb-6">计算结果</h3>
+              <div id="xjtlu-resultArea" class="hidden">
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="text-gray-600">选择专业</span>
+                    <span id="xjtlu-resultMajor" class="font-semibold text-gray-800">--</span>
+                  </div>
+                  <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="text-gray-600">学业水平得分</span>
+                    <span id="xjtlu-resultAcademicScore" class="font-semibold text-gray-800">--</span>
+                  </div>
+                  <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                    <span class="text-blue-600 font-medium">建议高考分数</span>
+                    <span id="xjtlu-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+                  </div>
+                </div>
+                <div id="xjtlu-emptyResult" class="text-center py-12">
+                  <i class="fas fa-calculator text-gray-300 text-5xl mb-4"></i>
+                  <p class="text-gray-500">请设置参数并点击计算按钮</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. 中山大学 -->
+    <div id="sysu" class="tab-content">
+      <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-university text-blue-600 mr-3"></i>中山大学
+          </h2>
+          <p class="text-lg text-gray-600">最低高考分数预测计算器</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6">
+            <i class="fas fa-calculator text-green-600 mr-3"></i>个人信息填写
+          </h3>
+
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">选择专业组</label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">专业组</label>
+                  <select id="sysu-majorGroup" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500">
+                    <option value="">请选择专业组</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">大学专业</label>
+                  <select id="sysu-major" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500">
+                    <option value="">请先选择专业组</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">校测分数</label>
+              <input type="number" id="sysu-testScore" min="0" max="100" step="0.1"
+                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500"
+                placeholder="请输入0-100之间的分数">
+            </div>
+
+            <div class="pt-4">
+              <button id="sysu-calculateBtn" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold py-3 px-6 rounded-lg">
+                <i class="fas fa-calculator mr-2"></i>预估最低高考分数
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sysu-resultCard" class="bg-white rounded-2xl shadow-xl p-8 hidden mb-12">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6">
+            <i class="fas fa-trophy text-yellow-500 mr-3"></i>计算结果
+          </h3>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <span class="text-gray-600">选择专业</span>
+              <span id="sysu-resultMajor" class="font-semibold text-gray-800">--</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <span class="text-gray-600">学业水平得分</span>
+              <span id="sysu-resultAcademicScore" class="font-semibold text-gray-800">无</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+              <span class="text-blue-600 font-medium">建议高考分数</span>
+              <span id="sysu-resultTargetGaokaoScore" class="font-bold text-blue-700 text-lg">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- JavaScript 代码 -->
+<script>
+// ==================== 全局变量和数据定义 ====================
+
+// 1. 北师香港浸会大学数据
+const bnuUniversityData = {
+  "majors": [
+    {"name": "工商管理类(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "会计学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "金融数学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "经济学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "社会学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "外国语言文学类(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "新闻传播学类(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "应用心理学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理类"},
+    {"name": "环境科学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理+化学"},
+    {"name": "计算机类(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理+化学"},
+    {"name": "人工智能(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理+化学"},
+    {"name": "食品科学与工程(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理+化学"},
+    {"name": "数学与应用数学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理+化学"},
+    {"name": "统计学(中外合作办学)", "recommended_test_score": 200.0, "subject_requirement": "物理+化学"},
+    {"name": "工商管理类(中外合作办学)_历史", "recommended_test_score": 200.0, "subject_requirement": "历史类"},
+    {"name": "会计学(中外合作办学)_历史", "recommended_test_score": 200.0, "subject_requirement": "历史类"},
+    {"name": "经济学(中外合作办学)_历史", "recommended_test_score": 200.0, "subject_requirement": "历史类"},
+    {"name": "社会学(中外合作办学)_历史", "recommended_test_score": 200.0, "subject_requirement": "历史类"},
+    {"name": "外国语言文学类(中外合作办学)_历史", "recommended_test_score": 200.0, "subject_requirement": "历史类"},
+    {"name": "新闻传播学类(中外合作办学)_历史", "recommended_test_score": 200.0, "subject_requirement": "历史类"},
+    {"name": "应用心理学(中外合作办学)_历史", "recommended_test_score": 200.0, "subject_requirement": "历史类"}
+  ]
+};
+
+const bnuMajorBaseScores = {
+  '工商管理类(中外合作办学)': 594.6,
+  '会计学(中外合作办学)': 604.1,
+  '金融数学(中外合作办学)': 610.7,
+  '经济学(中外合作办学)': 603.7,
+  '社会学(中外合作办学)': 594.6,
+  '外国语言文学类(中外合作办学)': 594.3,
+  '新闻传播学类(中外合作办学)': 597,
+  '应用心理学(中外合作办学)': 604.9,
+  '环境科学(中外合作办学)': 599.9,
+  '计算机类(中外合作办学)': 611.6,
+  '人工智能(中外合作办学)': 624,
+  '食品科学与工程(中外合作办学)': 614.5,
+  '数学与应用数学(中外合作办学)': 607.2,
+  '统计学(中外合作办学)': 609.5,
+  '工商管理类(中外合作办学)_历史': 602.4,
+  '会计学(中外合作办学)_历史': 612.9,
+  '经济学(中外合作办学)_历史': 613.5,
+  '社会学(中外合作办学)_历史': 604.7,
+  '外国语言文学类(中外合作办学)_历史': 602.5,
+  '新闻传播学类(中外合作办学)_历史': 607.7,
+  '应用心理学(中外合作办学)_历史': 613
+};
+
+// 2. 北京外国语大学数据
+const bfsuMajorsData = [
+  {"name": "菲律宾语", "formulaBase": 640.6, "category": "物理类"},
+  {"name": "阿拉伯语", "formulaBase": 640.3, "category": "物理类"},
+  {"name": "保加利亚语", "formulaBase": 636.85, "category": "物理类"},
+  {"name": "匈牙利语", "formulaBase": 627.75, "category": "物理类"},
+  {"name": "豪萨语", "formulaBase": 622.8, "category": "物理类"},
+  {"name": "俄语", "formulaBase": 645.95, "category": "历史类"},
+  {"name": "葡萄牙语", "formulaBase": 642.88, "category": "历史类"},
+  {"name": "马达加斯加语", "formulaBase": 632.03, "category": "历史类"},
+  {"name": "菲律宾语", "formulaBase": 622.88, "category": "历史类"},
+  {"name": "朝鲜语", "formulaBase": 618.48, "category": "历史类"},
+  {"name": "僧伽罗语", "formulaBase": 610.98, "category": "历史类"}
+];
+
+// 3. 香港中文大学（深圳）数据
+const cuhkSubjectCategories = {
+  "物理类": ["理科试验班", "经济管理试验班"],
+  "历史类": ["经济管理试验班", "人文科学试验班"]
+};
+
+// 4. 华南理工大学数据
+const scutMajorData = {
+  '机器人工程': {default_scores: ['A', 'A', 'A', 'A', 'B', 'A'], default_test_score: 85, base_value: 646.1325},
+  '集成电路设计与集成系统': {default_scores: ['A', 'A', 'A', 'A', 'B', 'B'], default_test_score: 86, base_value: 643.015},
+  '人工智能': {default_scores: ['A', 'A', 'A', 'A', 'C', 'A'], default_test_score: 87, base_value: 651.2475},
+  '软物质科学与工程': {default_scores: ['A', 'A', 'A', 'A', 'D', 'A'], default_test_score: 88, base_value: 641.955},
+  '生物医学工程': {default_scores: ['A', 'A', 'A', 'A', 'B', 'A'], default_test_score: 89, base_value: 642.255},
+  '数据科学与大数据技术': {default_scores: ['A', 'A', 'A', 'A', 'C', 'B'], default_test_score: 90, base_value: 646.995},
+  '微电子科学与工程': {default_scores: ['A', 'A', 'A', 'A', 'A', 'A'], default_test_score: 91, base_value: 643.6675},
+  '智能海洋装备': {default_scores: ['A', 'A', 'A', 'B', 'A', 'B'], default_test_score: 92, base_value: 642.1325},
+  '智能制造工程': {default_scores: ['A', 'A', 'D', 'A', 'A', 'B'], default_test_score: 93, base_value: 642.745}
+};
+
+// 5. 南方科技大学数据
+const sustechMajorsData = [
+  {"name": "生物医学工程(中外合作办学)", "subjects": {"科目1": "A", "科目2": "A", "科目3": "A", "科目4": "A", "科目5": "C", "科目6": "B"}, "formulaParam": 83.44},
+  {"name": "生物医学科学(中外合作办学)", "subjects": {"科目1": "A", "科目2": "A", "科目3": "A", "科目4": "B", "科目5": "A", "科目6": "C"}, "formulaParam": 82.215},
+  {"name": "物理学", "subjects": {"科目1": "A", "科目2": "A", "科目3": "A", "科目4": "C", "科目5": "A", "科目6": "A"}, "formulaParam": 85.3683}
+];
+
+const sustechGradeScores = {'A': 7, 'B': 6, 'C': 5, 'D': 4};
+
+// 6. 深圳北理莫斯科大学数据
+const smbuMajorsData = [
+  {"专业": "材料科学与工程(中外合作办学)", "校测参考分数": 85.0, "高考计算基数": 600.5},
+  {"专业": "电子与计算机工程(中外合作办学)", "校测参考分数": 85.0, "高考计算基数": 600.25},
+  {"专业": "俄语(中外合作办学)", "校测参考分数": 85.0, "高考计算基数": 593.68},
+  {"专业": "管理科学(中外合作办学)", "校测参考分数": 86.0, "高考计算基数": 589.18},
+  {"专业": "国际经济与贸易(中外合作办学)", "校测参考分数": 87.0, "高考计算基数": 591.9},
+  {"专业": "化学(中外合作办学)", "校测参考分数": 88.0, "高考计算基数": 592.28},
+  {"专业": "金融科技(中外合作办学)", "校测参考分数": 89.0, "高考计算基数": 593.05},
+  {"专业": "经济学(中外合作办学)", "校测参考分数": 88.5, "高考计算基数": 590.63},
+  {"专业": "生物科学(中外合作办学)俄语教学", "校测参考分数": 91.0, "高考计算基数": 588.45},
+  {"专业": "生物科学(中外合作办学)英语教学", "校测参考分数": 92.0, "高考计算基数": 595.75},
+  {"专业": "数理基础科学(中外合作办学)", "校测参考分数": 93.0, "高考计算基数": 587.95},
+  {"专业": "数学与应用数学(中外合作办学)", "校测参考分数": 94.0, "高考计算基数": 599.12},
+  {"专业": "信息与计算科学(中外合作办学)", "校测参考分数": 95.0, "高考计算基数": 600.88},
+  {"专业": "智能感知工程(中外合作办学)", "校测参考分数": 96.0, "高考计算基数": 603.85},
+  {"专业": "自然地理与资源环境(中外合作办学)", "校测参考分数": 97.0, "高考计算基数": 595.6}
+];
+
+const smbuGradePoints = {'A': 100, 'B': 90, 'C': 80};
+
+// 7. 西交利物浦大学数据
+const xjtluMajors = [
+  "工商管理类(中外合作办学)", "金融学类(中外合作办学)", "电子信息类(中外合作办学)",
+  "建筑类(中外合作办学)", "生物科学类(中外合作办学)", "数学类(中外合作办学)"
+];
+
+const xjtluMajorConstants = {
+  "工商管理类(中外合作办学)": 80.48, "金融学类(中外合作办学)": 80.46,
+  "电子信息类(中外合作办学)": 80.64, "建筑类(中外合作办学)": 80.88,
+  "生物科学类(中外合作办学)": 80.71, "数学类(中外合作办学)": 81.31
+};
+
+// 8. 中山大学数据
+const sysuRawMajorsData = [
+  {"专业组": "709", "大学专业": "1考古学", "校测分数": 90, "高考分数": 627.27, "学科类别": "历史类"},
+  {"专业组": "709", "大学专业": "1旅游管理类", "校测分数": 90, "高考分数": 624.66, "学科类别": "历史类"},
+  {"专业组": "709", "大学专业": "1外国语言文学类", "校测分数": 90, "高考分数": 625.98, "学科类别": "历史类"},
+  {"专业组": "709", "大学专业": "2旅游管理类", "校测分数": 90, "高考分数": 623.98, "学科类别": "历史类"},
+  {"专业组": "709", "大学专业": "2外国语言文学类", "校测分数": 90, "高考分数": 625.41, "学科类别": "历史类"},
+  {"专业组": "709", "大学专业": "3旅游管理类", "校测分数": 90, "高考分数": 623.14, "学科类别": "历史类"},
+  {"专业组": "709", "大学专业": "旅游管理类", "校测分数": 90, "高考分数": 623.09, "学科类别": "历史类"},
+  {"专业组": "712", "大学专业": "1计算机科学与技术", "校测分数": 90, "高考分数": 577.96, "学科类别": "物理类"},
+  {"专业组": "713", "大学专业": "1大气科学类", "校测分数": 90, "高考分数": 626.53, "学科类别": "物理类"},
+  {"专业组": "713", "大学专业": "1地质学类", "校测分数": 90, "高考分数": 622.89, "学科类别": "物理类"},
+  {"专业组": "713", "大学专业": "1海洋工程与技术", "校测分数": 90, "高考分数": 626.68, "学科类别": "物理类"},
+  {"专业组": "713", "大学专业": "1海洋科学", "校测分数": 90, "高考分数": 624.49, "学科类别": "物理类"},
+  {"专业组": "713", "大学专业": "1核工程与核技术", "校测分数": 90, "高考分数": 627.68, "学科类别": "物理类"},
+  {"专业组": "713", "大学专业": "1土木、水利与海洋工程", "校测分数": 90, "高考分数": 624.61, "学科类别": "物理类"},
+  {"专业组": "713", "大学专业": "2大气科学类", "校测分数": 90, "高考分数": 626.16, "学科类别": "物理类"},
+  {"专业组": "714", "大学专业": "护理学", "校测分数": 90, "高考分数": 612.35, "学科类别": "物理类"},
+  {"专业组": "714", "大学专业": "化学工程与工艺", "校测分数": 90, "高考分数": 618.72, "学科类别": "物理类"},
+  {"专业组": "714", "大学专业": "遥感科学与技术", "校测分数": 90, "高考分数": 620.45, "学科类别": "物理类"},
+  {"专业组": "714", "大学专业": "预防医学", "校测分数": 90, "高考分数": 615.89, "学科类别": "物理类"},
+  {"专业组": "714", "大学专业": "药学", "校测分数": 90, "高考分数": 617.23, "学科类别": "物理类"},
+  {"专业组": "714", "大学专业": "材料科学与工程", "校测分数": 90, "高考分数": 619.56, "学科类别": "物理类"},
+  {"专业组": "714", "大学专业": "智慧农业", "校测分数": 90, "高考分数": 610.78, "学科类别": "物理类"}
+];
+
+const sysuMajorFormulaMap = {
+  "考古学": 634.43, "旅游管理类": 630.92, "外国语言文学类": 632.85,
+  "计算机科学与技术": 592.52, "大气科学类": 633.49, "海洋科学": 631.98,
+  "地质学类": 629.8, "海洋工程与技术": 633.39, "土木、水利与海洋工程": 629.86,
+  "护理学": 628.99, "化学工程与工艺": 633.28, "遥感科学与技术": 643.47,
+  "预防医学": 629.05, "药学": 630.6, "材料科学与工程": 634.43, "智慧农业": 630.05
+};
+
+// ==================== 页面初始化 ====================
+document.addEventListener('DOMContentLoaded', function() {
+  initializeTabs();
+  initializeBnuHkbu();
+  initializeBfsu();
+  initializeCuhkSz();
+  initializeScut();
+  initializeSustech();
+  initializeSmbu();
+  initializeWestlake();
+  initializeXjtlu();
+  initializeSysu();
+});
+
+// ==================== 选项卡切换功能 ====================
+function initializeTabs() {
+  const tabButtons = document.querySelectorAll('.tab-button');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  tabButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const tabId = this.getAttribute('data-tab');
+
+      // 移除所有active类
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabContents.forEach(content => content.classList.remove('active'));
+
+      // 添加active类到当前选项卡
+      this.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    });
+  });
+}
+
+// ==================== 1. 北师香港浸会大学 ====================
+function initializeBnuHkbu() {
+  const subjectTypeSelect = document.getElementById('bnu-subjectType');
+  const majorSelect = document.getElementById('bnu-majorSelect');
+  const calculateBtn = document.getElementById('bnu-calculateBtn');
+
+  subjectTypeSelect.addEventListener('change', function() {
+    const subjectType = this.value;
+    majorSelect.innerHTML = '';
+
+    if (subjectType) {
+      const filteredMajors = bnuUniversityData.majors.filter(major => major.subject_requirement === subjectType);
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = '请选择专业';
+      majorSelect.appendChild(defaultOption);
+
+      filteredMajors.forEach(major => {
+        const option = document.createElement('option');
+        option.value = major.name;
+        option.textContent = major.name.replace('_历史', '');
+        majorSelect.appendChild(option);
+      });
+
+      majorSelect.disabled = false;
+    } else {
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = '请先选择选考科目类别';
+      majorSelect.appendChild(defaultOption);
+      majorSelect.disabled = true;
+    }
+  });
+
+  calculateBtn.addEventListener('click', calculateBnuScore);
+}
+
+function calculateBnuScore() {
+  const majorName = document.getElementById('bnu-majorSelect').value;
+  if (!majorName) {
+    alert('请选择一个专业');
+    return;
+  }
+
+  const academicLevelSelects = document.querySelectorAll('.bnu-academic-level');
+  let academicTotalScore = 0;
+
+  academicLevelSelects.forEach(select => {
+    const level = select.value;
+    switch(level) {
+      case 'A': academicTotalScore += 75; break;
+      case 'B': academicTotalScore += 64; break;
+      case 'C': academicTotalScore += 41; break;
+      case 'D': academicTotalScore += 19; break;
+    }
+  });
+
+  const academicAverageScore = academicTotalScore / 6;
+  const testScore = parseFloat(document.getElementById('bnu-testScore').value) || 0;
+
+  if (testScore < 0 || testScore > 225) {
+    alert('校测分数必须在0-225分之间');
+    return;
+  }
+
+  const baseScore = bnuMajorBaseScores[majorName];
+  const targetGaokaoScore = Math.round((baseScore - academicAverageScore - testScore) / 0.6 * 100) / 100;
+
+  document.getElementById('bnu-resultCard').classList.remove('hidden');
+  document.getElementById('bnu-resultMajor').textContent = majorName.replace('_历史', '');
+  document.getElementById('bnu-resultAcademicScore').textContent = academicAverageScore.toFixed(2);
+  document.getElementById('bnu-resultTargetGaokaoScore').textContent = targetGaokaoScore.toFixed(2);
+
+  document.getElementById('bnu-resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ==================== 2. 北京外国语大学 ====================
+function initializeBfsu() {
+  const categorySelect = document.getElementById('bfsu-categorySelect');
+  const majorSelect = document.getElementById('bfsu-majorSelect');
+  const calculateBtn = document.getElementById('bfsu-calculateBtn');
+
+  categorySelect.addEventListener('change', function() {
+    const selectedCategory = this.value;
+    majorSelect.innerHTML = '';
+    majorSelect.disabled = !selectedCategory;
+
+    if (selectedCategory) {
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = '请选择专业';
+      majorSelect.appendChild(defaultOption);
+
+      const nameCount = {};
+      bfsuMajorsData.forEach((major, index) => {
+        if (major.category === selectedCategory) {
+          const count = nameCount[major.name] || 0;
+          nameCount[major.name] = count + 1;
+          const option = document.createElement('option');
+          option.value = index;
+          option.textContent = count === 0 ? major.name : `${major.name}(${count})`;
+          majorSelect.appendChild(option);
+        }
+      });
+    } else {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = '请先选择科目类别';
+      majorSelect.appendChild(option);
+    }
+  });
+
+  calculateBtn.addEventListener('click', function() {
+    const selectedIndex = parseInt(majorSelect.value);
+    const testScore = parseFloat(document.getElementById('bfsu-testScore').value);
+
+    if (isNaN(selectedIndex) || selectedIndex < 0) {
+      alert('请选择专业');
+      return;
+    }
+
+    if (isNaN(testScore) || testScore < 0 || testScore > 50) {
+      alert('请输入有效的校测分数（0-50分）');
+      return;
+    }
+
+    const majorInfo = bfsuMajorsData[selectedIndex];
+    const minCollegeScore = Math.round(((majorInfo.formulaBase - testScore * 4.5) / 0.7) * 100) / 100;
+
+    document.getElementById('bfsu-resultContainer').classList.remove('hidden');
+    document.getElementById('bfsu-noResultMessage').classList.add('hidden');
+    document.getElementById('bfsu-resultMajor').textContent = majorInfo.name;
+    document.getElementById('bfsu-resultAcademicScore').textContent = '无';
+    document.getElementById('bfsu-resultTargetGaokaoScore').textContent = minCollegeScore.toFixed(2);
+  });
+}
+
+// ==================== 3. 香港中文大学（深圳）====================
+function initializeCuhkSz() {
+  const categorySelect = document.getElementById('cuhk-categorySelect');
+  const majorSelect = document.getElementById('cuhk-majorSelect');
+  const calculateBtn = document.getElementById('cuhk-calculateBtn');
+
+  categorySelect.addEventListener('change', function() {
+    const selectedCategory = this.value;
+    majorSelect.innerHTML = '';
+
+    if (selectedCategory) {
+      majorSelect.disabled = false;
+      cuhkSubjectCategories[selectedCategory].forEach(major => {
+        const option = document.createElement('option');
+        option.value = major;
+        option.textContent = major;
+        majorSelect.appendChild(option);
+      });
+    } else {
+      majorSelect.disabled = true;
+      const option = document.createElement('option');
+      option.value = "";
+      option.textContent = "请先选择科目类别";
+      majorSelect.appendChild(option);
+    }
+  });
+
+  calculateBtn.addEventListener('click', function() {
+    const category = document.getElementById('cuhk-categorySelect').value;
+    const major = document.getElementById('cuhk-majorSelect').value;
+    const testScore = parseFloat(document.getElementById('cuhk-testScoreInput').value);
+    const grade1 = document.getElementById('cuhk-grade1').value;
+    const grade2 = document.getElementById('cuhk-grade2').value;
+    const grade3 = document.getElementById('cuhk-grade3').value;
+
+    if (!category || !major) {
+      alert('请选择科目类别和专业！');
+      return;
+    }
+
+    if (isNaN(testScore) || testScore < 0 || testScore > 225) {
+      alert('请输入有效的校测分数（0-225之间）！');
+      return;
+    }
+
+    if (!grade1 || !grade2 || !grade3) {
+      alert('请选择所有学水等级！');
+      return;
+    }
+
+    let academicScore = 75;
+    let bCount = 0, cCount = 0;
+    if (grade1 === 'B') bCount++; else if (grade1 === 'C') cCount++;
+    if (grade2 === 'B') bCount++; else if (grade2 === 'C') cCount++;
+    if (grade3 === 'B') bCount++; else if (grade3 === 'C') cCount++;
+    academicScore = academicScore - (bCount * 0.5) - (cCount * 1);
+
+    let gaokaoScore = null;
+    if (major === "理科试验班") {
+      gaokaoScore = (592.52 - academicScore - testScore) / 0.6;
+    } else if (major === "经济管理试验班") {
+      gaokaoScore = (category === "物理类") ? (589.05 - academicScore - testScore) / 0.6 : (583.74 - academicScore - testScore) / 0.6;
+    } else if (major === "人文科学试验班") {
+      gaokaoScore = (581.6 - academicScore - testScore) / 0.6;
+    }
+
+    gaokaoScore = Math.round(gaokaoScore * 100) / 100;
+
+    document.getElementById('cuhk-resultCard').classList.remove('hidden');
+    document.getElementById('cuhk-resultMajor').textContent = `${category} · ${major}`;
+    document.getElementById('cuhk-resultAcademicScore').textContent = academicScore.toFixed(1);
+    document.getElementById('cuhk-resultTargetGaokaoScore').textContent = gaokaoScore.toFixed(2);
+  });
+}
+
+// ==================== 4. 华南理工大学 ====================
+function initializeScut() {
+  const majorSelect = document.getElementById('scut-major');
+  const calculateBtn = document.getElementById('scut-calculateBtn');
+
+  Object.keys(scutMajorData).forEach(major => {
+    const option = document.createElement('option');
+    option.value = major;
+    option.textContent = major;
+    majorSelect.appendChild(option);
+  });
+
+  majorSelect.addEventListener('change', function() {
+    const selectedMajor = this.value;
+    if (selectedMajor) {
+      const data = scutMajorData[selectedMajor];
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`scut-score${i}`).value = data.default_scores[i-1];
+      }
+      document.getElementById('scut-testScore').value = data.default_test_score;
+      calculateScutScores();
+    }
+  });
+
+  calculateBtn.addEventListener('click', calculateScutScores);
+
+  const inputs = document.querySelectorAll('#scut-major, #scut-score1, #scut-score2, #scut-score3, #scut-score4, #scut-score5, #scut-score6, #scut-testScore');
+  inputs.forEach(input => {
+    input.addEventListener('change', calculateScutScores);
+  });
+}
+
+function calculateScutScores() {
+  const selectedMajor = document.getElementById('scut-major').value;
+  const scores = [
+    document.getElementById('scut-score1').value,
+    document.getElementById('scut-score2').value,
+    document.getElementById('scut-score3').value,
+    document.getElementById('scut-score4').value,
+    document.getElementById('scut-score5').value,
+    document.getElementById('scut-score6').value
+  ];
+  const testScore = parseFloat(document.getElementById('scut-testScore').value) || 0;
+
+  if (!selectedMajor) {
+    document.getElementById('scut-resultMajor').textContent = "- 请选择专业 -";
+    document.getElementById('scut-resultXueshuiScore').textContent = "-";
+    document.getElementById('scut-resultTestScore').textContent = "-";
+    document.getElementById('scut-resultGaokaoScore').textContent = "-";
+    return;
+  }
+
+  const deductionMap = {'A': 0, 'B': 12.5, 'C': 25, 'D': 75};
+  const totalDeduction = scores.reduce((sum, score) => sum + deductionMap[score], 0);
+  const xueshuiScore = 750 - totalDeduction;
+  const { base_value: baseValue } = scutMajorData[selectedMajor];
+  const gaokaoScore = (baseValue - (testScore / 100 * 750 * 0.3) - (xueshuiScore * 0.1)) / 0.6;
+  const roundedGaokaoScore = Math.round(gaokaoScore * 10000) / 10000;
+
+  document.getElementById('scut-resultMajor').textContent = selectedMajor;
+  document.getElementById('scut-resultAcademicScore').textContent = xueshuiScore.toFixed(1);
+  document.getElementById('scut-resultTargetGaokaoScore').textContent = roundedGaokaoScore.toFixed(4);
+}
+
+// ==================== 5. 南方科技大学 ====================
+let sustechSelectedMajor = null;
+
+function initializeSustech() {
+  const majorSelect = document.getElementById('sustech-major-select');
+  const calculateBtn = document.getElementById('sustech-calculate-btn');
+  const resetBtn = document.getElementById('sustech-reset-btn');
+
+  const defaultOption = document.createElement('option');
+  defaultOption.value = '';
+  defaultOption.textContent = '请选择专业';
+  defaultOption.disabled = true;
+  defaultOption.selected = true;
+  majorSelect.appendChild(defaultOption);
+
+  sustechMajorsData.forEach((major, index) => {
+    const option = document.createElement('option');
+    option.value = index;
+    option.textContent = major.name;
+    majorSelect.appendChild(option);
+  });
+
+  if (sustechMajorsData.length > 0) {
+    selectSustechMajor(0);
+    majorSelect.value = '0';
+  }
+
+  majorSelect.addEventListener('change', function() {
+    const selectedIndex = this.value;
+    if (selectedIndex !== '') {
+      selectSustechMajor(selectedIndex);
+    }
+  });
+
+  calculateBtn.addEventListener('click', function() {
+    const scores = calculateSustechXueshuiScore();
+    if (scores) {
+      displaySustechResults(scores);
+    }
+  });
+}
+
+function selectSustechMajor(majorIndex) {
+  sustechSelectedMajor = sustechMajorsData[majorIndex];
+  const defaultGrades = sustechSelectedMajor.subjects || {};
+  for (let i = 1; i <= 6; i++) {
+    const grade = defaultGrades[`科目${i}`] || 'C';
+    const select = document.getElementById(`sustech-grade${i}`);
+    if (select) select.value = grade;
+  }
+}
+
+
+function calculateSustechXueshuiScore() {
+  if (!sustechSelectedMajor) {
+    alert('请先选择一个专业');
+    return null;
+  }
+
+  const gradeScores = { 'A': 7, 'B': 6, 'C': 5, 'D': 4, 'E': 3 };
+  let totalScore = 0;
+
+  for (let i = 1; i <= 6; i++) {
+    const grade = document.getElementById(`sustech-grade${i}`).value;
+    totalScore += gradeScores[grade] || 5;
+  }
+
+  const avgScore = (totalScore / 6).toFixed(2);
+  return { xueshui: avgScore };
+}
+
+function displaySustechResults(scores) {
+  const zongheScore = parseFloat(document.getElementById('sustech-zonghe-score').value) || 0;
+  const xiaoceScore = parseFloat(document.getElementById('sustech-xiaoce-score').value) || 0;
+
+  if (zongheScore < 0 || zongheScore > 3 || isNaN(zongheScore)) {
+    alert('请输入有效的综合素质分数（0-3分）');
+    return;
+  }
+
+  if (xiaoceScore < 0 || xiaoceScore > 100 || isNaN(xiaoceScore) || Math.floor(xiaoceScore) !== xiaoceScore) {
+    alert('请输入有效的校测分数（0-100之间的整数）');
+    return;
+  }
+
+  let estimatedGaokao;
+  if (sustechSelectedMajor.name === "生物医学工程(中外合作办学)") {
+    estimatedGaokao = (83.44 - xiaoceScore * 0.3 - parseFloat(scores.xueshui) - zongheScore) / 0.08;
+  } else {
+    const param = sustechSelectedMajor.formulaParam;
+    estimatedGaokao = (param - xiaoceScore * 0.3 - parseFloat(scores.xueshui) - zongheScore) / 0.08;
+  }
+
+  document.getElementById('sustech-resultMajor').textContent = sustechSelectedMajor.name;
+  document.getElementById('sustech-resultAcademicScore').textContent = scores.xueshui;
+  document.getElementById('sustech-resultTargetGaokaoScore').textContent = Math.max(0, estimatedGaokao).toFixed(2);
+  document.getElementById('sustech-result-section').classList.remove('hidden');
+  document.getElementById('sustech-result-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ==================== 6. 深圳北理莫斯科大学 ====================
+
+function initializeSmbu() {
+  const majorSelect = document.getElementById('smbu-majorSelect');
+  const calculateBtn = document.getElementById('smbu-calculateBtn');
+
+  smbuMajorsData.forEach((major, index) => {
+    const option = document.createElement('option');
+    option.value = index;
+    option.textContent = major.专业;
+    majorSelect.appendChild(option);
+  });
+
+  calculateBtn.addEventListener('click', function() {
+    const selectedIndex = parseInt(majorSelect.value);
+    const testScore = parseFloat(document.getElementById('smbu-testScore').value);
+
+    if (isNaN(selectedIndex)) {
+      alert('请选择专业');
+      return;
+    }
+
+    if (isNaN(testScore) || testScore < 0 || testScore > 100) {
+      alert('请输入有效的校测分数（0-100）');
+      return;
+    }
+
+    const majorInfo = smbuMajorsData[selectedIndex];
+    const gradePoints = { 'A': 100, 'B': 90, 'C': 80, 'D': 0 };
+    let academicScore = 0;
+    for (let i = 1; i <= 6; i++) {
+      const grade = document.getElementById(`smbu-grade${i}`).value;
+      academicScore += gradePoints[grade] || 0;
+    }
+    academicScore = academicScore / 6;
+
+    const gaokaoScore = Math.round(((majorInfo["高考计算基数"] - (testScore / 100 * 750 * 0.3) - (academicScore / 100 * 750 * 0.1)) / 0.6) * 100) / 100;
+
+    document.getElementById('smbu-resultArea').classList.remove('hidden');
+    document.getElementById('smbu-emptyResult').classList.add('hidden');
+    document.getElementById('smbu-resultMajor').textContent = majorInfo.专业;
+    document.getElementById('smbu-resultAcademicScore').textContent = academicScore.toFixed(2);
+    document.getElementById('smbu-resultTargetGaokaoScore').textContent = gaokaoScore.toFixed(2);
+  });
+}
+
+// ==================== 7. 西湖大学 ====================
+function initializeWestlake() {
+  const calculateBtn = document.getElementById('westlake-calculate-btn');
+  const testScoreInput = document.getElementById('westlake-test-score');
+
+  testScoreInput.addEventListener('input', function() {
+    if (this.value < 0) this.value = 0;
+    if (this.value > 100) this.value = 100;
+  });
+
+  calculateBtn.addEventListener('click', function() {
+    const isQualified = document.querySelector('input[name="westlake-qualified"]:checked').value;
+    const testScore = parseFloat(document.getElementById('westlake-test-score').value);
+    const scienceQualifiedScore = 100;
+
+    let admissionAdvice = '';
+    let minGaokaoScore = 0;
+
+    if (isQualified === '不合格') {
+      admissionAdvice = '不符合条件';
+    } else {
+      minGaokaoScore = (82.169 - testScore * 0.3 - scienceQualifiedScore * 0.1) / 0.08;
+      minGaokaoScore = Math.round(minGaokaoScore * 100) / 100;
+
+      if (testScore >= 80) {
+        admissionAdvice = '建议报考';
+      } else if (testScore >= 60) {
+        admissionAdvice = '谨慎报考';
+      } else {
+        admissionAdvice = '风险较高';
+      }
+    }
+
+    document.getElementById('westlake-result-card').classList.remove('hidden');
+    document.getElementById('westlake-resultMajor').textContent = '生物科学（702）- 物理类';
+    document.getElementById('westlake-resultAcademicScore').textContent = '无';
+    document.getElementById('westlake-resultTargetGaokaoScore').textContent = minGaokaoScore.toFixed(2);
+    document.getElementById('westlake-admission-advice').innerHTML = `
+      <span class="text-2xl font-bold ${testScore >= 80 ? 'text-green-600' : testScore >= 60 ? 'text-yellow-600' : 'text-orange-600'}">${admissionAdvice}</span>
+    `;
+  });
+}
+
+// ==================== 8. 西交利物浦大学 ====================
+
+function initializeXjtlu() {
+  const majorSelect = document.getElementById('xjtlu-major');
+
+  xjtluMajors.forEach(major => {
+    const option = document.createElement('option');
+    option.value = major;
+    option.textContent = major;
+    majorSelect.appendChild(option);
+  });
+}
+
+function calculateXjtluScore() {
+  const major = document.getElementById('xjtlu-major').value;
+  const testScore = parseFloat(document.getElementById('xjtlu-testScore').value);
+
+  if (!major) {
+    alert('请选择专业');
+    return;
+  }
+
+  if (isNaN(testScore) || testScore < 0 || testScore > 100) {
+    alert('请输入有效的校测分数（0-100）');
+    return;
+  }
+
+  // 新计分规则：6科全A基准5分，每出现1个B扣0.125分
+  let bCount = 0;
+  for (let i = 1; i <= 6; i++) {
+    const grade = document.getElementById(`xjtlu-grade${i}`).value;
+    if (grade === 'B') bCount++;
+  }
+  const academicScore = 5 - bCount * 0.125;
+
+  // 新公式：gaokaoScore = (constant - academicScore - testScore × 0.3) / 0.65 * 7.5
+  const constant = xjtluMajorConstants[major];
+  const gaokaoScore = (constant - academicScore - testScore * 0.3) / 0.65 * 7.5;
+
+    document.getElementById('xjtlu-emptyResult').classList.add('hidden');
+    document.getElementById('xjtlu-resultArea').classList.remove('hidden');
+
+    document.getElementById('xjtlu-resultMajor').textContent = major;
+    document.getElementById('xjtlu-resultAcademicScore').textContent = academicScore.toFixed(2);
+    document.getElementById('xjtlu-resultTargetGaokaoScore').textContent = gaokaoScore.toFixed(2);
+}
+
+// ==================== 9. 中山大学 ====================
+function initializeSysu() {
+  const majorGroupSelect = document.getElementById('sysu-majorGroup');
+  const majorSelect = document.getElementById('sysu-major');
+  const calculateBtn = document.getElementById('sysu-calculateBtn');
+
+  const processed = new Set();
+  const majorsData = [];
+
+  sysuRawMajorsData.forEach(item => {
+    const cleanMajorName = item.大学专业.replace(/^\d+/, '').trim();
+    const uniqueKey = `${item.专业组}-${cleanMajorName}`;
+
+    if (!processed.has(uniqueKey)) {
+      processed.add(uniqueKey);
+      majorsData.push({
+        ...item,
+        "大学专业": cleanMajorName
+      });
+    }
+  });
+
+  const majorGroups = [...new Set(majorsData.map(item => item.专业组))].sort();
+
+  majorGroups.forEach(group => {
+    const option = document.createElement('option');
+    option.value = group;
+    option.textContent = group;
+    majorGroupSelect.appendChild(option);
+  });
+
+  majorGroupSelect.addEventListener('change', function() {
+    const selectedGroup = this.value;
+    majorSelect.innerHTML = '<option value="">请选择专业</option>';
+
+    if (selectedGroup) {
+      const groupMajors = majorsData.filter(item => item.专业组 === selectedGroup);
+      groupMajors.forEach(major => {
+        const option = document.createElement('option');
+        option.value = JSON.stringify(major);
+        option.textContent = major.大学专业;
+        majorSelect.appendChild(option);
+      });
+    }
+  });
+
+  calculateBtn.addEventListener('click', function() {
+    const majorSelect = document.getElementById('sysu-major');
+    const testScore = parseFloat(document.getElementById('sysu-testScore').value);
+
+    if (!majorSelect.value) {
+      alert('请选择专业');
+      return;
+    }
+
+    if (isNaN(testScore) || testScore < 0 || testScore > 100) {
+      alert('请输入0-100之间的校测分数');
+      return;
+    }
+
+    const selectedMajor = JSON.parse(majorSelect.value);
+    const majorName = selectedMajor.大学专业;
+    const baseScore = sysuMajorFormulaMap[majorName];
+
+    if (baseScore === undefined) {
+      alert(`未找到【${majorName}】的计算规则`);
+      return;
+    }
+
+    const result = Math.round(((baseScore - (testScore / 100 * 750 * 0.15)) / 0.85) * 100) / 100;
+
+    document.getElementById('sysu-resultCard').classList.remove('hidden');
+    document.getElementById('sysu-resultMajor').textContent = majorName;
+    document.getElementById('sysu-resultAcademicScore').textContent = '无';
+    document.getElementById('sysu-resultTargetGaokaoScore').textContent = result.toFixed(2);
+
+    document.getElementById('sysu-resultCard').scrollIntoView({ behavior: 'smooth' });
+  });
+}
+</script>
+
+</body>
+</html>
